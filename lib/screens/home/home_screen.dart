@@ -13,6 +13,7 @@ class HomeScreen extends StatefulWidget {
   final void Function(String category) onSelectCategory;
   final void Function(Workout workout) onOpenWorkout;
   final VoidCallback onOpenProfile;
+  final int refreshTick;
 
   const HomeScreen({
     super.key,
@@ -21,6 +22,7 @@ class HomeScreen extends StatefulWidget {
     required this.onSelectCategory,
     required this.onOpenWorkout,
     required this.onOpenProfile,
+    this.refreshTick = 0,
   });
 
   @override
@@ -34,6 +36,14 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadHistory();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshTick != widget.refreshTick) {
+      _loadHistory();
+    }
   }
 
   Future<void> _loadHistory() async {

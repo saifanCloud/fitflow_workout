@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/workout.dart';
+import '../../models/workout_history.dart';
+import '../../services/local_storage_service.dart';
 import '../timer/workout_timer_screen.dart';
 
 /// Halaman Detail Workout yang menampilkan daftar gerakan & tombol mulai (Part 4).
@@ -192,12 +194,45 @@ class WorkoutDetailScreen extends StatelessWidget {
                   icon: const Icon(Icons.play_arrow_rounded),
                   label: const Text('Mulai Latihan'),
                   onPressed: onStartWorkout ??
-                      () {
-                        Navigator.of(context).push(
+                      () async {
+                        final storage = LocalStorageService();
+                        final finished = await Navigator.of(context).push<bool>(
                           MaterialPageRoute(
-                            builder: (_) => WorkoutTimerScreen(workout: workout),
+                            builder: (_) => WorkoutTimerScreen(
+                              workout: workout,
+                              onWorkoutFinished:
+                                  (elapsedSeconds, completedExercises) async {
+                                final totalExercises = workout.exercises.length;
+                                final ratio = totalExercises > 0
+                                    ? completedExercises / totalExercises
+                                    : 1.0;
+                                final estimatedCalories =
+                                    (workout.caloriesBurned * ratio)
+                                        .round()
+                                        .clamp(5, workout.caloriesBurned);
+
+                                final entry = WorkoutHistory(
+                                  id: DateTime.now()
+                                      .millisecondsSinceEpoch
+                                      .toString(),
+                                  workoutId: workout.id,
+                                  workoutTitle: workout.title,
+                                  category: workout.category,
+                                  durationSeconds:
+                                      elapsedSeconds > 0 ? elapsedSeconds : 1,
+                                  caloriesBurned: estimatedCalories,
+                                  completedAt: DateTime.now(),
+                                  completedExercises: completedExercises,
+                                  totalExercises: totalExercises,
+                                );
+                                await storage.addWorkoutHistory(entry);
+                              },
+                            ),
                           ),
                         );
+                        if (finished == true && context.mounted) {
+                          Navigator.of(context).pop(true);
+                        }
                       },
                 ),
               ),

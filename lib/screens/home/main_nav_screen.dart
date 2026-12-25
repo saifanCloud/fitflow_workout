@@ -3,6 +3,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/user_profile.dart';
 import '../../models/workout.dart';
 import '../../services/local_storage_service.dart';
+import '../history/history_screen.dart';
 import '../workout/workout_detail_screen.dart';
 import '../workout/workout_list_screen.dart';
 import 'home_screen.dart';
@@ -31,6 +32,7 @@ class MainNavScreen extends StatefulWidget {
 class _MainNavScreenState extends State<MainNavScreen> {
   int _currentIndex = 0;
   String _selectedCategory = 'Semua';
+  int _refreshTick = 0;
 
   void _openCategory(String category) {
     setState(() {
@@ -39,12 +41,15 @@ class _MainNavScreenState extends State<MainNavScreen> {
     });
   }
 
-  void _openWorkoutDetail(Workout workout) {
-    Navigator.of(context).push(
+  Future<void> _openWorkoutDetail(Workout workout) async {
+    final updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => WorkoutDetailScreen(workout: workout),
       ),
     );
+    if (updated == true && mounted) {
+      setState(() => _refreshTick++);
+    }
   }
 
   @override
@@ -56,6 +61,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
         onSelectCategory: _openCategory,
         onOpenWorkout: _openWorkoutDetail,
         onOpenProfile: () => setState(() => _currentIndex = 3),
+        refreshTick: _refreshTick,
       ),
       WorkoutListScreen(
         initialCategory: _selectedCategory,
@@ -66,10 +72,9 @@ class _MainNavScreenState extends State<MainNavScreen> {
         title: 'Eksplorasi Gerakan (API)',
         subtitle: 'Akan dibangun di branch feature/api-explore.',
       ),
-      const _TabPlaceholder(
-        icon: Icons.history_rounded,
-        title: 'Riwayat & Profil',
-        subtitle: 'Akan dibangun di branch feature/workout-history & progress.',
+      HistoryScreen(
+        storage: widget.storage,
+        refreshTick: _refreshTick,
       ),
     ];
 
