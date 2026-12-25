@@ -94,7 +94,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               scrollDirection: Axis.horizontal,
               itemCount: WorkoutData.categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final category = WorkoutData.categories[index];
                 final selected = _selectedCategory == category;
