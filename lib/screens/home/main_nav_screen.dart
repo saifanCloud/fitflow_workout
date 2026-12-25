@@ -10,11 +10,12 @@ import '../workout/workout_detail_screen.dart';
 import '../workout/workout_list_screen.dart';
 import 'home_screen.dart';
 
-/// Kerangka Menu Utama dengan 5 Tab Bottom Navigation Bar.
+/// Main Bottom Navigation Shell with 5 tabs.
 class MainNavScreen extends StatefulWidget {
   final UserProfile profile;
   final LocalStorageService storage;
   final ValueChanged<UserProfile> onProfileUpdated;
+  final VoidCallback onLogout;
   final bool isDarkMode;
   final ValueChanged<bool> onToggleDarkMode;
 
@@ -23,6 +24,7 @@ class MainNavScreen extends StatefulWidget {
     required this.profile,
     required this.storage,
     required this.onProfileUpdated,
+    required this.onLogout,
     required this.isDarkMode,
     required this.onToggleDarkMode,
   });
@@ -33,7 +35,7 @@ class MainNavScreen extends StatefulWidget {
 
 class _MainNavScreenState extends State<MainNavScreen> {
   int _currentIndex = 0;
-  String _selectedCategory = 'Semua';
+  String _selectedCategory = 'All';
   int _refreshTick = 0;
 
   void _openCategory(String category) {
@@ -78,6 +80,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
         profile: widget.profile,
         storage: widget.storage,
         onProfileUpdated: widget.onProfileUpdated,
+        onLogout: widget.onLogout,
         isDarkMode: widget.isDarkMode,
         onToggleDarkMode: widget.onToggleDarkMode,
       ),
@@ -90,7 +93,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        indicatorColor: AppColors.primary.withValues(alpha: 0.18),
+        indicatorColor: AppColors.primary.withValues(alpha: 0.16),
         onDestinationSelected: (index) {
           setState(() => _currentIndex = index);
         },
@@ -114,12 +117,12 @@ class _MainNavScreenState extends State<MainNavScreen> {
           NavigationDestination(
             icon: Icon(Icons.history_outlined),
             selectedIcon: Icon(Icons.history_rounded, color: AppColors.primary),
-            label: 'Riwayat',
+            label: 'History',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded, color: AppColors.primary),
-            label: 'Profil',
+            label: 'Profile',
           ),
         ],
       ),

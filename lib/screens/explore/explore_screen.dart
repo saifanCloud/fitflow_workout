@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/exercise_api_service.dart';
 
-/// Halaman Eksplorasi Gerakan dari API Publik (Nilai Tambah: loading & error handling).
+/// Public API Exercise Explorer Screen (with loading & error handling).
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 
@@ -47,7 +47,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       if (!mounted) return;
       setState(() {
         _errorMessage =
-            'Tidak dapat memuat katalog gerakan.\nPeriksa koneksi internetmu lalu coba lagi.';
+            'Unable to load exercise catalog.\nPlease check your internet connection and try again.';
         _isLoading = false;
       });
     }
@@ -67,10 +67,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Explore Gerakan'),
+        title: const Text('Explore Exercises'),
         actions: [
           IconButton(
-            tooltip: 'Muat ulang',
+            tooltip: 'Reload',
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _loadExercises,
           ),
@@ -89,7 +89,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             CircularProgressIndicator(),
             SizedBox(height: 16),
             Text(
-              'Mengambil data gerakan dari API...',
+              'Fetching exercises from public API...',
               style: TextStyle(color: AppColors.textMuted),
             ),
           ],
@@ -111,7 +111,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Gagal Memuat Data',
+                'Failed to Load Data',
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
@@ -127,7 +127,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ElevatedButton.icon(
                 onPressed: _loadExercises,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Coba Lagi'),
+                label: const Text('Try Again'),
               ),
             ],
           ),
@@ -145,7 +145,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             controller: _searchController,
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
-              hintText: 'Cari gerakan dari Wger API...',
+              hintText: 'Search exercises from Wger API...',
               prefixIcon: Icon(Icons.search_rounded),
             ),
           ),
@@ -160,15 +160,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 final ex = items[index];
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
+                  clipBehavior: Clip.antiAlias,
                   child: ExpansionTile(
+                    shape: const Border(),
+                    collapsedShape: const Border(),
                     tilePadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 6,
                     ),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     leading: Container(
-                      width: 42,
-                      height: 42,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(10),
@@ -192,6 +195,34 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       ),
                     ),
                     children: [
+                      if (ex.muscles.isNotEmpty) ...[
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: ex.muscles
+                                .map(
+                                  (m) => Chip(
+                                    label: Text(
+                                      m,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.primaryDark,
+                                      ),
+                                    ),
+                                    backgroundColor:
+                                        AppColors.primary.withValues(alpha: 0.1),
+                                    side: BorderSide.none,
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(

@@ -67,13 +67,13 @@ class WeeklyProgressChart extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Progres 7 Hari Terakhir',
+                  'Last 7 Days Progress',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
                 const Text(
-                  'Menit / hari',
+                  'min / day',
                   style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
               ],

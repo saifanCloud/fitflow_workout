@@ -1,8 +1,8 @@
 /// Tingkat kebugaran pengguna yang dipilih pada tahap setup profil.
 enum FitnessLevel {
-  beginner('Beginner', 'Baru mulai atau jarang berolahraga'),
-  intermediate('Intermediate', 'Rutin berolahraga 2-3 kali seminggu'),
-  advanced('Advanced', 'Terbiasa latihan intensitas tinggi');
+  beginner('Beginner', 'New to fitness or getting back on track'),
+  intermediate('Intermediate', 'Working out 2–3 times a week'),
+  advanced('Advanced', 'Used to high-intensity training');
 
   const FitnessLevel(this.label, this.description);
   final String label;

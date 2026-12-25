@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/workout.dart';
 
-/// Halaman Timer Latihan (Wajib Kembangkan Sendiri #1: Mulai, Jeda, Reset).
+/// Interactive Workout Timer Screen (Start, Pause, Reset).
 class WorkoutTimerScreen extends StatefulWidget {
   final Workout workout;
   final void Function(int elapsedSeconds, int completedExercises)?
@@ -41,7 +41,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
     super.dispose();
   }
 
-  /// Memulai atau melanjutkan hitungan mundur setiap 1 detik.
+  /// Starts or resumes the 1-second countdown timer.
   void _startTimer() {
     if (_isRunning || _isWorkoutDone) return;
     setState(() => _isRunning = true);
@@ -57,7 +57,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
         if (_remainingSeconds > 1) {
           _remainingSeconds--;
         } else {
-          // Waktu gerakan saat ini habis: pindah ke gerakan berikutnya atau selesai.
+          // Move to next exercise or finish when countdown reaches zero.
           _remainingSeconds = 0;
           if (_currentIndex < widget.workout.exercises.length - 1) {
             _currentIndex++;
@@ -70,13 +70,13 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
     });
   }
 
-  /// Menjeda timer tanpa mereset sisa waktu.
+  /// Pauses the timer without resetting remaining seconds.
   void _pauseTimer() {
     _timer?.cancel();
     setState(() => _isRunning = false);
   }
 
-  /// Mengembalikan timer gerakan saat ini ke durasi awal.
+  /// Resets the current exercise countdown back to its initial duration.
   void _resetCurrentExercise() {
     _timer?.cancel();
     setState(() {
@@ -119,9 +119,9 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Latihan Selesai!'),
+        title: const Text('Workout Complete!'),
         content: Text(
-          'Hebat! Kamu menyelesaikan ${widget.workout.title} selama ${_formatTime(_totalElapsedSeconds)}.',
+          'Great job! You completed ${widget.workout.title} in ${_formatTime(_totalElapsedSeconds)}.',
         ),
         actions: [
           ElevatedButton(
@@ -129,7 +129,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
               Navigator.of(ctx).pop();
               Navigator.of(context).pop(true);
             },
-            child: const Text('Kembali'),
+            child: const Text('Done'),
           ),
         ],
       ),
@@ -155,7 +155,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
           TextButton(
             onPressed: _finishWorkout,
             child: const Text(
-              'Selesai',
+              'Finish',
               style: TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w700,
@@ -169,9 +169,9 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
           child: Column(
             children: [
-              // Indikator progres gerakan
+              // Exercise Progress
               Text(
-                'Gerakan ${_currentIndex + 1} dari ${widget.workout.exercises.length}',
+                'Exercise ${_currentIndex + 1} of ${widget.workout.exercises.length}',
                 style: const TextStyle(
                   color: AppColors.textMuted,
                   fontWeight: FontWeight.w600,
@@ -219,7 +219,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _isRunning ? 'Sedang Berjalan' : 'Dijeda',
+                            _isRunning ? 'Active' : 'Paused',
                             style: TextStyle(
                               color: _isRunning
                                   ? AppColors.primary
@@ -236,7 +236,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
 
               const SizedBox(height: 32),
 
-              // Nama & instruksi gerakan saat ini
+              // Current Exercise Details
               Text(
                 _currentExercise.name,
                 textAlign: TextAlign.center,
@@ -256,9 +256,9 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
 
               const Spacer(),
 
-              // Total waktu berjalan
+              // Total Elapsed Time
               Text(
-                'Total waktu sesi: ${_formatTime(_totalElapsedSeconds)}',
+                'Total session time: ${_formatTime(_totalElapsedSeconds)}',
                 style: const TextStyle(
                   color: AppColors.textMuted,
                   fontWeight: FontWeight.w600,
@@ -266,7 +266,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Kontrol Utama: Mulai / Jeda & Reset
+              // Primary Controls: Start / Pause & Reset
               Row(
                 children: [
                   Expanded(
@@ -292,7 +292,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
                       ),
-                      label: Text(_isRunning ? 'Jeda' : 'Mulai'),
+                      label: Text(_isRunning ? 'Pause' : 'Start'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
                             _isRunning ? AppColors.accent : AppColors.primary,
@@ -303,22 +303,22 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Navigasi antar gerakan
+              // Previous / Next Exercise
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   TextButton.icon(
                     onPressed: _currentIndex > 0 ? _previousExercise : null,
                     icon: const Icon(Icons.skip_previous_rounded),
-                    label: const Text('Sebelumnya'),
+                    label: const Text('Previous'),
                   ),
                   TextButton.icon(
                     onPressed: _nextExercise,
                     icon: const Icon(Icons.skip_next_rounded),
                     label: Text(
                       _currentIndex < widget.workout.exercises.length - 1
-                          ? 'Berikutnya'
-                          : 'Akhiri Sesi',
+                          ? 'Next'
+                          : 'End Session',
                     ),
                   ),
                 ],

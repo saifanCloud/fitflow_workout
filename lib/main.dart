@@ -47,7 +47,7 @@ class _FitFlowAppState extends State<FitFlowApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'FitFlow',
+      title: 'Fitflow Workout',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
@@ -113,6 +113,14 @@ class _AppEntryGateState extends State<_AppEntryGate> {
     });
   }
 
+  Future<void> _logout() async {
+    await widget.storage.clearUserProfile();
+    if (!mounted) return;
+    setState(() {
+      _userProfile = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -136,6 +144,7 @@ class _AppEntryGateState extends State<_AppEntryGate> {
       profile: _userProfile!,
       storage: widget.storage,
       onProfileUpdated: _onProfileSaved,
+      onLogout: _logout,
       isDarkMode: widget.isDarkMode,
       onToggleDarkMode: widget.onToggleDarkMode,
     );

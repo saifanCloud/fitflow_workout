@@ -4,7 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/workout_history.dart';
 import '../../services/local_storage_service.dart';
 
-/// Halaman Riwayat Latihan Persisten (Wajib Kembangkan Sendiri #2).
+/// Persistent Workout History Screen.
 class HistoryScreen extends StatefulWidget {
   final LocalStorageService storage;
   final int refreshTick;
@@ -55,19 +55,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Semua Riwayat?'),
+        title: const Text('Clear All History?'),
         content: const Text(
-          'Semua catatan latihan yang tersimpan akan dihapus permanen.',
+          'All saved workout records will be permanently deleted.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Hapus'),
+            child: const Text('Clear'),
           ),
         ],
       ),
@@ -82,19 +82,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
   String _formatDuration(int totalSeconds) {
     final minutes = totalSeconds ~/ 60;
     final seconds = totalSeconds % 60;
-    if (minutes == 0) return '$seconds dtk';
-    return '$minutes mnt $seconds dtk';
+    if (minutes == 0) return '$seconds sec';
+    return '$minutes min $seconds sec';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Riwayat Latihan'),
+        title: const Text('Workout History'),
         actions: [
           if (_history.isNotEmpty)
             IconButton(
-              tooltip: 'Hapus semua riwayat',
+              tooltip: 'Clear all history',
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: _confirmClearAll,
             ),
@@ -116,7 +116,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Belum Ada Riwayat Latihan',
+                          'No Workout History Yet',
                           style: Theme.of(context)
                               .textTheme
                               .titleMedium
@@ -124,7 +124,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Selesaikan satu sesi latihan di tab Workouts untuk mulai mencatat progresmu.',
+                          'Complete a workout in the Workouts tab to start tracking your progress.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.textMuted),
                         ),
@@ -153,12 +153,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.14),
+                              color: AppColors.secondary.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
                               Icons.check_circle_rounded,
-                              color: AppColors.primary,
+                              color: AppColors.secondary,
                             ),
                           ),
                           title: Text(
@@ -179,7 +179,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${_formatDuration(item.durationSeconds)} • ${item.caloriesBurned} kcal • ${item.completedExercises}/${item.totalExercises} gerakan',
+                                  '${_formatDuration(item.durationSeconds)} • ${item.caloriesBurned} kcal • ${item.completedExercises}/${item.totalExercises} exercises',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,

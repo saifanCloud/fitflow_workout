@@ -20,8 +20,9 @@ class ApiExercise {
 
 /// Mengambil katalog gerakan latihan dari API publik Wger.
 class ExerciseApiService {
+  static const String _baseUrl = 'https://wger.de';
   static const String _endpoint =
-      'https://wger.de/api/v2/exerciseinfo/?language=2&limit=20';
+      '$_baseUrl/api/v2/exerciseinfo/?language=2&limit=25';
 
   Future<List<ApiExercise>> fetchExercises() async {
     final uri = Uri.parse(_endpoint);

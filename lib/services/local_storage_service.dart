@@ -49,6 +49,11 @@ class LocalStorageService {
     await prefs.setString(_keyUserProfile, jsonEncode(profile.toJson()));
   }
 
+  Future<void> clearUserProfile() async {
+    final prefs = await _prefs;
+    await prefs.remove(_keyUserProfile);
+  }
+
   Future<List<WorkoutHistory>> getWorkoutHistory() async {
     final prefs = await _prefs;
     final rawList = prefs.getStringList(_keyWorkoutHistory) ?? [];

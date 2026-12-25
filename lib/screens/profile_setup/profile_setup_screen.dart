@@ -3,7 +3,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/user_profile.dart';
 import '../../services/local_storage_service.dart';
 
-/// Halaman Setup Profil & Pilih Level Fitness (Part 2).
+/// Fitness Level & Personal Profile Setup Screen (Part 2).
 class ProfileSetupScreen extends StatefulWidget {
   final LocalStorageService storage;
   final ValueChanged<UserProfile> onSaved;
@@ -77,13 +77,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     widget.onSaved(profile);
   }
 
-  String? _validatePositiveInt(String? value, String fieldName, int min, int max) {
+  String? _validatePositiveInt(
+      String? value, String fieldName, int min, int max) {
     if (value == null || value.trim().isEmpty) {
-      return '$fieldName wajib diisi';
+      return '$fieldName is required';
     }
     final parsed = int.tryParse(value.trim());
     if (parsed == null || parsed < min || parsed > max) {
-      return 'Masukkan $fieldName valid ($min–$max)';
+      return 'Enter valid $fieldName ($min–$max)';
     }
     return null;
   }
@@ -95,11 +96,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     double max,
   ) {
     if (value == null || value.trim().isEmpty) {
-      return '$fieldName wajib diisi';
+      return '$fieldName is required';
     }
     final parsed = double.tryParse(value.trim());
     if (parsed == null || parsed < min || parsed > max) {
-      return 'Masukkan $fieldName valid (${min.toInt()}–${max.toInt()})';
+      return 'Enter valid $fieldName (${min.toInt()}–${max.toInt()})';
     }
     return null;
   }
@@ -110,7 +111,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Profil' : 'Lengkapi Profilmu'),
+        title: Text(isEditing ? 'Edit Profile' : 'Complete Your Profile'),
       ),
       body: SafeArea(
         child: Form(
@@ -119,16 +120,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               Text(
-                'Kami menyesuaikan rekomendasi workout berdasarkan level dan data tubuhmu.',
+                'We personalize your workout recommendations based on your fitness level and body metrics.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.textMuted,
                     ),
               ),
               const SizedBox(height: 24),
 
-              // Bagian 1: Pilih Level Fitness
+              // Section 1: Fitness Level
               Text(
-                '1. Pilih Level Fitness',
+                '1. Select Fitness Level',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -198,9 +199,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
               const SizedBox(height: 20),
 
-              // Bagian 2: Target Latihan
+              // Section 2: Primary Goal
               Text(
-                '2. Target Utama',
+                '2. Primary Goal',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -226,9 +227,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
               const SizedBox(height: 24),
 
-              // Bagian 3: Data Diri
+              // Section 3: Personal Info
               Text(
-                '3. Data Diri',
+                '3. Personal Details',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -238,13 +239,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
-                  labelText: 'Nama Panggilan',
-                  hintText: 'Contoh: Budi',
+                  labelText: 'Your Name',
+                  hintText: 'e.g. Alex',
                   prefixIcon: Icon(Icons.person_outline_rounded),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().length < 2) {
-                    return 'Masukkan nama minimal 2 karakter';
+                    return 'Enter at least 2 characters';
                   }
                   return null;
                 },
@@ -254,11 +255,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 controller: _ageController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Usia (tahun)',
-                  hintText: 'Contoh: 24',
+                  labelText: 'Age (years)',
+                  hintText: 'e.g. 24',
                   prefixIcon: Icon(Icons.cake_outlined),
                 ),
-                validator: (v) => _validatePositiveInt(v, 'usia', 10, 100),
+                validator: (v) => _validatePositiveInt(v, 'Age', 10, 100),
               ),
               const SizedBox(height: 14),
               Row(
@@ -268,12 +269,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       controller: _heightController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Tinggi (cm)',
+                        labelText: 'Height (cm)',
                         hintText: '170',
                         prefixIcon: Icon(Icons.height_rounded),
                       ),
                       validator: (v) =>
-                          _validatePositiveDouble(v, 'tinggi', 100, 250),
+                          _validatePositiveDouble(v, 'Height', 100, 250),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -282,12 +283,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       controller: _weightController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Berat (kg)',
+                        labelText: 'Weight (kg)',
                         hintText: '65',
                         prefixIcon: Icon(Icons.monitor_weight_outlined),
                       ),
                       validator: (v) =>
-                          _validatePositiveDouble(v, 'berat', 25, 250),
+                          _validatePositiveDouble(v, 'Weight', 25, 250),
                     ),
                   ),
                 ],
@@ -295,18 +296,28 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _isSaving ? null : _submit,
-                  child: _isSaving
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(isEditing ? 'Simpan Perubahan' : 'Simpan & Lanjut'),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: AppColors.brandGradient,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                    ),
+                    onPressed: _isSaving ? null : _submit,
+                    child: _isSaving
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(isEditing ? 'Save Changes' : 'Save & Continue'),
+                  ),
                 ),
               ),
             ],

@@ -4,11 +4,12 @@ import '../../models/user_profile.dart';
 import '../../services/local_storage_service.dart';
 import '../profile_setup/profile_setup_screen.dart';
 
-/// Halaman Profil Pengguna & Pengaturan Tema (Dark Mode Toggle).
+/// User Profile & Theme Settings Screen (Dark Mode Toggle).
 class ProfileScreen extends StatelessWidget {
   final UserProfile profile;
   final LocalStorageService storage;
   final ValueChanged<UserProfile> onProfileUpdated;
+  final VoidCallback onLogout;
   final bool isDarkMode;
   final ValueChanged<bool> onToggleDarkMode;
 
@@ -17,6 +18,7 @@ class ProfileScreen extends StatelessWidget {
     required this.profile,
     required this.storage,
     required this.onProfileUpdated,
+    required this.onLogout,
     required this.isDarkMode,
     required this.onToggleDarkMode,
   });
@@ -32,12 +34,12 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profil & Pengaturan'),
+        title: const Text('Profile & Settings'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: [
-          // Kartu Profil Utama
+          // Profile Header Card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -81,7 +83,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Edit Profil',
+                    tooltip: 'Edit Profile',
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: () {
                       Navigator.of(context).push(
@@ -104,20 +106,20 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Data Tubuh
+          // Body Metrics
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _BodyMetric(label: 'Usia', value: '${profile.age} thn'),
+                  _BodyMetric(label: 'Age', value: '${profile.age} yrs'),
                   _BodyMetric(
-                    label: 'Tinggi',
+                    label: 'Height',
                     value: '${profile.heightCm.toStringAsFixed(0)} cm',
                   ),
                   _BodyMetric(
-                    label: 'Berat',
+                    label: 'Weight',
                     value: '${profile.weightKg.toStringAsFixed(0)} kg',
                   ),
                   _BodyMetric(
@@ -130,9 +132,9 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          // Pengaturan Tema
+          // Appearance Settings
           Text(
-            'Tampilan',
+            'Appearance',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -145,7 +147,7 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: const Text(
-                'Ubah tema aplikasi antara terang dan gelap',
+                'Switch app theme between light and dark',
               ),
               secondary: Icon(
                 isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
@@ -153,6 +155,54 @@ class ProfileScreen extends StatelessWidget {
               ),
               value: isDarkMode,
               onChanged: onToggleDarkMode,
+            ),
+          ),
+          const SizedBox(height: 28),
+
+          // Log Out Button
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.error,
+                side: const BorderSide(color: AppColors.error),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: const Icon(Icons.logout_rounded),
+              label: const Text(
+                'Log Out',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              ),
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Log Out?'),
+                    content: const Text(
+                      'You will return to the profile setup screen. Your workout history will remain saved.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                        child: const Text('Cancel'),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.error,
+                        ),
+                        onPressed: () => Navigator.of(ctx).pop(true),
+                        child: const Text('Log Out'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  onLogout();
+                }
+              },
             ),
           ),
         ],
