@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
+import 'models/user_profile.dart';
 import 'screens/onboarding/onboarding_screen.dart';
+import 'screens/profile_setup/profile_setup_screen.dart';
 import 'services/local_storage_service.dart';
 
 void main() {
@@ -46,7 +48,7 @@ class _FitFlowAppState extends State<FitFlowApp> {
   }
 }
 
-/// Menentukan layar awal berdasarkan status onboarding yang tersimpan.
+/// Menentukan layar awal berdasarkan status onboarding dan data profil user.
 class _AppEntryGate extends StatefulWidget {
   final LocalStorageService storage;
 
@@ -59,6 +61,7 @@ class _AppEntryGate extends StatefulWidget {
 class _AppEntryGateState extends State<_AppEntryGate> {
   bool _isLoading = true;
   bool _onboardingDone = false;
+  UserProfile? _userProfile;
 
   @override
   void initState() {
@@ -68,9 +71,11 @@ class _AppEntryGateState extends State<_AppEntryGate> {
 
   Future<void> _checkInitialState() async {
     final done = await widget.storage.isOnboardingCompleted();
+    final profile = await widget.storage.getUserProfile();
     if (!mounted) return;
     setState(() {
       _onboardingDone = done;
+      _userProfile = profile;
       _isLoading = false;
     });
   }
@@ -80,6 +85,12 @@ class _AppEntryGateState extends State<_AppEntryGate> {
     if (!mounted) return;
     setState(() {
       _onboardingDone = true;
+    });
+  }
+
+  void _onProfileSaved(UserProfile profile) {
+    setState(() {
+      _userProfile = profile;
     });
   }
 
@@ -95,7 +106,14 @@ class _AppEntryGateState extends State<_AppEntryGate> {
       return OnboardingScreen(onCompleted: _completeOnboarding);
     }
 
-    // Placeholder sementara sebelum Branch 3 (feature/profile-setup) dibuat.
+    if (_userProfile == null) {
+      return ProfileSetupScreen(
+        storage: widget.storage,
+        onSaved: _onProfileSaved,
+      );
+    }
+
+    // Placeholder sementara sebelum Branch 4 (feature/home-navigation) dibuat.
     return Scaffold(
       appBar: AppBar(title: const Text('FitFlow')),
       body: Center(
@@ -105,21 +123,27 @@ class _AppEntryGateState extends State<_AppEntryGate> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(
-                Icons.check_circle_rounded,
+                Icons.person_pin_rounded,
                 color: AppColors.primary,
                 size: 64,
               ),
               const SizedBox(height: 16),
               Text(
-                'Onboarding Selesai!',
+                'Halo, ${_userProfile!.name}!',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Lanjut ke branch feature/profile-setup untuk halaman Pilih Level Fitness & Data Diri.',
+              Text(
+                'Level: ${_userProfile!.fitnessLevel.label} • Target: ${_userProfile!.goal.label}\nBMI: ${_userProfile!.bmi.toStringAsFixed(1)}',
                 textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Lanjut ke branch feature/home-navigation untuk Menu & Home.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.textMuted),
               ),
             ],
           ),
