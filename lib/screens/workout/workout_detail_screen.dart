@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/workout.dart';
+import '../timer/workout_timer_screen.dart';
 
 /// Halaman Detail Workout yang menampilkan daftar gerakan & tombol mulai (Part 4).
 class WorkoutDetailScreen extends StatelessWidget {
@@ -192,11 +193,9 @@ class WorkoutDetailScreen extends StatelessWidget {
                   label: const Text('Mulai Latihan'),
                   onPressed: onStartWorkout ??
                       () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Timer latihan akan aktif di branch feature/workout-timer!',
-                            ),
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => WorkoutTimerScreen(workout: workout),
                           ),
                         );
                       },
