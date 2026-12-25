@@ -3,9 +3,11 @@ import '../../core/theme/app_theme.dart';
 import '../../models/user_profile.dart';
 import '../../models/workout.dart';
 import '../../services/local_storage_service.dart';
+import '../workout/workout_detail_screen.dart';
+import '../workout/workout_list_screen.dart';
 import 'home_screen.dart';
 
-/// Kerangka Menu Utama dengan Bottom Navigation Bar (Part 3).
+/// Kerangka Menu Utama dengan Bottom Navigation Bar (Part 3 & 4).
 class MainNavScreen extends StatefulWidget {
   final UserProfile profile;
   final LocalStorageService storage;
@@ -37,12 +39,10 @@ class _MainNavScreenState extends State<MainNavScreen> {
     });
   }
 
-  void _openWorkoutPlaceholder(Workout workout) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Detail "${workout.title}" (${_selectedCategory}) akan hadir di branch feature/workout-list-detail!',
-        ),
+  void _openWorkoutDetail(Workout workout) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => WorkoutDetailScreen(workout: workout),
       ),
     );
   }
@@ -54,13 +54,12 @@ class _MainNavScreenState extends State<MainNavScreen> {
         profile: widget.profile,
         storage: widget.storage,
         onSelectCategory: _openCategory,
-        onOpenWorkout: _openWorkoutPlaceholder,
+        onOpenWorkout: _openWorkoutDetail,
         onOpenProfile: () => setState(() => _currentIndex = 3),
       ),
-      const _TabPlaceholder(
-        icon: Icons.sports_gymnastics_rounded,
-        title: 'Daftar & Detail Workout',
-        subtitle: 'Akan dibangun di branch feature/workout-list-detail (Part 4).',
+      WorkoutListScreen(
+        initialCategory: _selectedCategory,
+        onOpenWorkout: _openWorkoutDetail,
       ),
       const _TabPlaceholder(
         icon: Icons.explore_rounded,
