@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
 import 'models/user_profile.dart';
+import 'screens/home/main_nav_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/profile_setup/profile_setup_screen.dart';
 import 'services/local_storage_service.dart';
@@ -35,6 +36,14 @@ class _FitFlowAppState extends State<FitFlowApp> {
     });
   }
 
+  Future<void> _toggleDarkMode(bool isDark) async {
+    await _storage.setDarkMode(isDark);
+    if (!mounted) return;
+    setState(() {
+      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -43,7 +52,11 @@ class _FitFlowAppState extends State<FitFlowApp> {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
-      home: _AppEntryGate(storage: _storage),
+      home: _AppEntryGate(
+        storage: _storage,
+        isDarkMode: _themeMode == ThemeMode.dark,
+        onToggleDarkMode: _toggleDarkMode,
+      ),
     );
   }
 }
@@ -51,8 +64,14 @@ class _FitFlowAppState extends State<FitFlowApp> {
 /// Menentukan layar awal berdasarkan status onboarding dan data profil user.
 class _AppEntryGate extends StatefulWidget {
   final LocalStorageService storage;
+  final bool isDarkMode;
+  final ValueChanged<bool> onToggleDarkMode;
 
-  const _AppEntryGate({required this.storage});
+  const _AppEntryGate({
+    required this.storage,
+    required this.isDarkMode,
+    required this.onToggleDarkMode,
+  });
 
   @override
   State<_AppEntryGate> createState() => _AppEntryGateState();
@@ -113,42 +132,12 @@ class _AppEntryGateState extends State<_AppEntryGate> {
       );
     }
 
-    // Placeholder sementara sebelum Branch 4 (feature/home-navigation) dibuat.
-    return Scaffold(
-      appBar: AppBar(title: const Text('FitFlow')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.person_pin_rounded,
-                color: AppColors.primary,
-                size: 64,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Halo, ${_userProfile!.name}!',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Level: ${_userProfile!.fitnessLevel.label} • Target: ${_userProfile!.goal.label}\nBMI: ${_userProfile!.bmi.toStringAsFixed(1)}',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Lanjut ke branch feature/home-navigation untuk Menu & Home.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textMuted),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return MainNavScreen(
+      profile: _userProfile!,
+      storage: widget.storage,
+      onProfileUpdated: _onProfileSaved,
+      isDarkMode: widget.isDarkMode,
+      onToggleDarkMode: widget.onToggleDarkMode,
     );
   }
 }
