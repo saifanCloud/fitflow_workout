@@ -5,6 +5,7 @@ import '../../models/user_profile.dart';
 import '../../models/workout.dart';
 import '../../models/workout_history.dart';
 import '../../services/local_storage_service.dart';
+import '../../widgets/weekly_progress_chart.dart';
 
 /// Halaman Home Dashboard (Part 3).
 class HomeScreen extends StatefulWidget {
@@ -64,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _history.fold<int>(0, (sum, item) => sum + item.durationSeconds) ~/ 60;
     final totalCalories =
         _history.fold<int>(0, (sum, item) => sum + item.caloriesBurned);
+    final streak = calculateDailyStreak(_history);
 
     return Scaffold(
       body: SafeArea(
@@ -150,13 +152,24 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(99),
                           ),
-                          child: Text(
-                            'BMI ${widget.profile.bmi.toStringAsFixed(1)}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.local_fire_department_rounded,
+                                color: Colors.amberAccent,
+                                size: 15,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '$streak Hari Streak',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -182,6 +195,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 16),
+
+              // Grafik Progres Mingguan
+              WeeklyProgressChart(history: _history),
               const SizedBox(height: 24),
 
               // Kategori Workout
@@ -197,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: WorkoutData.categories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final category = WorkoutData.categories[index];
                     return ActionChip(
