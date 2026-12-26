@@ -89,7 +89,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             CircularProgressIndicator(),
             SizedBox(height: 16),
             Text(
-              'Fetching exercises from public API...',
+              'Loading exercise library...',
               style: TextStyle(color: AppColors.textMuted),
             ),
           ],
@@ -145,7 +145,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             controller: _searchController,
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
-              hintText: 'Search exercises from Wger API...',
+              hintText: 'Search exercises...',
               prefixIcon: Icon(Icons.search_rounded),
             ),
           ),
