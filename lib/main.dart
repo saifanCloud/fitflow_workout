@@ -4,6 +4,7 @@ import 'models/user_profile.dart';
 import 'screens/home/main_nav_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/profile_setup/profile_setup_screen.dart';
+import 'screens/profile_setup/welcome_back_screen.dart';
 import 'screens/splash/splash_screen.dart';
 import 'services/local_storage_service.dart';
 
@@ -80,6 +81,7 @@ class _AppEntryGate extends StatefulWidget {
 class _AppEntryGateState extends State<_AppEntryGate> {
   bool _isLoading = true;
   bool _onboardingDone = false;
+  bool _isLoggedOut = false;
   UserProfile? _userProfile;
 
   @override
@@ -92,12 +94,14 @@ class _AppEntryGateState extends State<_AppEntryGate> {
     final results = await Future.wait([
       widget.storage.isOnboardingCompleted(),
       widget.storage.getUserProfile(),
+      widget.storage.isLoggedOut(),
       Future<void>.delayed(const Duration(milliseconds: 1500)),
     ]);
     if (!mounted) return;
     setState(() {
       _onboardingDone = results[0] as bool;
       _userProfile = results[1] as UserProfile?;
+      _isLoggedOut = results[2] as bool;
       _isLoading = false;
     });
   }
@@ -110,17 +114,39 @@ class _AppEntryGateState extends State<_AppEntryGate> {
     });
   }
 
-  void _onProfileSaved(UserProfile profile) {
+  Future<void> _onProfileSaved(UserProfile profile) async {
+    await widget.storage.setLoggedOut(false);
+    if (!mounted) return;
     setState(() {
       _userProfile = profile;
+      _isLoggedOut = false;
+    });
+  }
+
+  Future<void> _continueExistingAccount() async {
+    await widget.storage.setLoggedOut(false);
+    if (!mounted) return;
+    setState(() {
+      _isLoggedOut = false;
+    });
+  }
+
+  Future<void> _createNewAccount() async {
+    await widget.storage.clearUserProfile();
+    await widget.storage.clearWorkoutHistory();
+    await widget.storage.setLoggedOut(false);
+    if (!mounted) return;
+    setState(() {
+      _userProfile = null;
+      _isLoggedOut = false;
     });
   }
 
   Future<void> _logout() async {
-    await widget.storage.clearUserProfile();
+    await widget.storage.setLoggedOut(true);
     if (!mounted) return;
     setState(() {
-      _userProfile = null;
+      _isLoggedOut = true;
     });
   }
 
@@ -138,6 +164,14 @@ class _AppEntryGateState extends State<_AppEntryGate> {
       return ProfileSetupScreen(
         storage: widget.storage,
         onSaved: _onProfileSaved,
+      );
+    }
+
+    if (_isLoggedOut) {
+      return WelcomeBackScreen(
+        profile: _userProfile!,
+        onContinue: _continueExistingAccount,
+        onCreateNew: _createNewAccount,
       );
     }
 
