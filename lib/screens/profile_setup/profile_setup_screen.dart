@@ -269,9 +269,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       controller: _heightController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Height (cm)',
+                        labelText: 'Height',
                         hintText: '170',
+                        suffixText: 'cm',
                         prefixIcon: Icon(Icons.height_rounded),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 16,
+                        ),
                       ),
                       validator: (v) =>
                           _validatePositiveDouble(v, 'Height', 100, 250),
@@ -283,9 +288,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       controller: _weightController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Weight (kg)',
+                        labelText: 'Weight',
                         hintText: '65',
+                        suffixText: 'kg',
                         prefixIcon: Icon(Icons.monitor_weight_outlined),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 16,
+                        ),
                       ),
                       validator: (v) =>
                           _validatePositiveDouble(v, 'Weight', 25, 250),
