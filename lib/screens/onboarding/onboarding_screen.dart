@@ -5,17 +5,17 @@ class _OnboardingSlide {
   final String title;
   final String subtitle;
   final IconData icon;
-  final Color accentColor;
+  final List<Color> gradientColors;
 
   const _OnboardingSlide({
     required this.title,
     required this.subtitle,
     required this.icon,
-    required this.accentColor,
+    required this.gradientColors,
   });
 }
 
-/// Halaman Onboarding (Part 1) dengan 3 slide pengenalan aplikasi FitFlow.
+/// Onboarding Screen (Part 1) introducing Fitflow Workout in 3 slides.
 class OnboardingScreen extends StatefulWidget {
   final VoidCallback onCompleted;
 
@@ -34,25 +34,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const List<_OnboardingSlide> _slides = [
     _OnboardingSlide(
-      title: 'Latihan Terarah\nSesuai Levelmu',
+      title: 'Guided Workouts\nFor Every Level',
       subtitle:
-          'Pilih program workout dari Beginner hingga Advanced yang dirancang untuk membantumu konsisten setiap hari.',
+          'Choose programs from Beginner to Advanced tailored to help you stay consistent every single day.',
       icon: Icons.fitness_center_rounded,
-      accentColor: AppColors.primary,
+      gradientColors: [AppColors.primary, AppColors.secondary],
     ),
     _OnboardingSlide(
-      title: 'Timer Latihan\nPresisi & Praktis',
+      title: 'Precision Timer\nBuilt Into Every Set',
       subtitle:
-          'Kontrol sesi latihanmu dengan timer interaktif—mulai, jeda, dan reset kapan saja tanpa ribet.',
+          'Control your workout effortlessly—start, pause, resume, and reset your timer anytime.',
       icon: Icons.timer_rounded,
-      accentColor: AppColors.accent,
+      gradientColors: [Color(0xFF0EA5E9), AppColors.primary],
     ),
     _OnboardingSlide(
-      title: 'Pantau Riwayat &\nProgres Harian',
+      title: 'Track History &\nDaily Streaks',
       subtitle:
-          'Setiap latihan tersimpan otomatis di perangkatmu. Bangun streak harian dan lihat perkembanganmu.',
+          'Every completed session is saved locally on your device. Build your daily streak and monitor your progress.',
       icon: Icons.insights_rounded,
-      accentColor: Color(0xFF3B82F6),
+      gradientColors: [AppColors.secondary, AppColors.primaryDark],
     ),
   ];
 
@@ -81,41 +81,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header: Brand & tombol Skip
+            // Header: Logo & Skip button
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(10),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.asset(
+                      'assets/images/fitflow_logo.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        decoration: const BoxDecoration(
+                          gradient: AppColors.brandGradient,
                         ),
                         child: const Icon(
                           Icons.bolt_rounded,
-                          color: AppColors.primary,
+                          color: Colors.white,
                           size: 22,
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Text(
-                        'FitFlow',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
-                            ),
-                      ),
-                    ],
+                    ),
                   ),
                   if (!isLastPage)
                     TextButton(
                       onPressed: widget.onCompleted,
                       child: const Text(
-                        'Lewati',
+                        'Skip',
                         style: TextStyle(
                           color: AppColors.textMuted,
                           fontWeight: FontWeight.w600,
@@ -128,7 +126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            // Isi Slide
+            // Slide Content
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -152,23 +150,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [
-                                slide.accentColor.withValues(alpha: 0.22),
-                                slide.accentColor.withValues(alpha: 0.05),
+                                slide.gradientColors.first
+                                    .withValues(alpha: 0.18),
+                                slide.gradientColors.last
+                                    .withValues(alpha: 0.05),
                               ],
                             ),
                           ),
                           child: Center(
                             child: Container(
-                              width: 130,
-                              height: 130,
+                              width: 132,
+                              height: 132,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: slide.accentColor,
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: slide.gradientColors,
+                                ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: slide.accentColor.withValues(
-                                      alpha: 0.32,
-                                    ),
+                                    color: slide.gradientColors.first
+                                        .withValues(alpha: 0.35),
                                     blurRadius: 28,
                                     offset: const Offset(0, 12),
                                   ),
@@ -211,7 +214,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            // Indikator halaman & tombol aksi
+            // Page Dots & CTA Button
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               child: Column(
@@ -226,8 +229,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 8,
                         width: isActive ? 28 : 8,
                         decoration: BoxDecoration(
+                          gradient: isActive ? AppColors.brandGradient : null,
                           color: isActive
-                              ? AppColors.primary
+                              ? null
                               : AppColors.textMuted.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(99),
                         ),
@@ -237,20 +241,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 28),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _nextPage,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(isLastPage ? 'Mulai Sekarang' : 'Lanjut'),
-                          const SizedBox(width: 8),
-                          Icon(
-                            isLastPage
-                                ? Icons.check_circle_outline_rounded
-                                : Icons.arrow_forward_rounded,
-                            size: 20,
-                          ),
-                        ],
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: AppColors.brandGradient,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                        ),
+                        onPressed: _nextPage,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(isLastPage ? 'Get Started' : 'Next'),
+                            const SizedBox(width: 8),
+                            Icon(
+                              isLastPage
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.arrow_forward_rounded,
+                              size: 20,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
