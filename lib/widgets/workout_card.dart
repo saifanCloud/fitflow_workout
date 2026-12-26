@@ -17,7 +17,7 @@ class WorkoutCard extends StatelessWidget {
   Color _levelColor(FitnessLevel level) {
     switch (level) {
       case FitnessLevel.beginner:
-        return AppColors.primary;
+        return AppColors.secondary;
       case FitnessLevel.intermediate:
         return AppColors.accent;
       case FitnessLevel.advanced:
@@ -109,7 +109,7 @@ class WorkoutCard extends StatelessWidget {
                 children: [
                   _MetaChip(
                     icon: Icons.schedule_rounded,
-                    text: '${workout.durationMinutes} mnt',
+                    text: '${workout.durationMinutes} min',
                   ),
                   const SizedBox(width: 14),
                   _MetaChip(
@@ -119,7 +119,7 @@ class WorkoutCard extends StatelessWidget {
                   const SizedBox(width: 14),
                   _MetaChip(
                     icon: Icons.format_list_numbered_rounded,
-                    text: '${workout.exercises.length} gerakan',
+                    text: '${workout.exercises.length} exercises',
                   ),
                 ],
               ),

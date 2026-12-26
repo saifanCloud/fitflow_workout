@@ -5,7 +5,7 @@ import '../../models/user_profile.dart';
 import '../../models/workout.dart';
 import '../../widgets/workout_card.dart';
 
-/// Halaman Daftar Workout dengan pencarian serta filter kategori & level (Part 4).
+/// Workout List Screen with search, category, and level filters (Part 4).
 class WorkoutListScreen extends StatefulWidget {
   final String initialCategory;
   final ValueChanged<Workout> onOpenWorkout;
@@ -49,7 +49,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
     final query = _searchController.text.trim().toLowerCase();
     return WorkoutData.workouts.where((w) {
       final matchesCategory =
-          _selectedCategory == 'Semua' || w.category == _selectedCategory;
+          _selectedCategory == 'All' || w.category == _selectedCategory;
       final matchesLevel = _selectedLevel == null || w.level == _selectedLevel;
       final matchesQuery = query.isEmpty ||
           w.title.toLowerCase().contains(query) ||
@@ -63,7 +63,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
     final workouts = _filteredWorkouts;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Workout')),
+      appBar: AppBar(title: const Text('Workouts')),
       body: Column(
         children: [
           Padding(
@@ -72,7 +72,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
               controller: _searchController,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Cari program workout...',
+                hintText: 'Search workout programs...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
@@ -87,14 +87,14 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
             ),
           ),
 
-          // Filter Kategori
+          // Category Filter
           SizedBox(
             height: 40,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               scrollDirection: Axis.horizontal,
               itemCount: WorkoutData.categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final category = WorkoutData.categories[index];
                 final selected = _selectedCategory == category;
@@ -110,7 +110,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
             ),
           ),
 
-          // Filter Level
+          // Level Filter
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
             child: Row(
@@ -129,7 +129,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
                     child: Row(
                       children: [
                         FilterChip(
-                          label: const Text('Semua'),
+                          label: const Text('All'),
                           selected: _selectedLevel == null,
                           onSelected: (_) =>
                               setState(() => _selectedLevel = null),
@@ -154,7 +154,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
             ),
           ),
 
-          // Daftar Hasil
+          // Results
           Expanded(
             child: workouts.isEmpty
                 ? Center(
@@ -170,7 +170,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'Tidak ada workout yang cocok',
+                            'No matching workouts found',
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
@@ -178,7 +178,7 @@ class _WorkoutListScreenState extends State<WorkoutListScreen> {
                           ),
                           const SizedBox(height: 6),
                           const Text(
-                            'Coba ubah kata kunci atau filter kategori.',
+                            'Try another keyword or clear your filters.',
                             style: TextStyle(color: AppColors.textMuted),
                           ),
                         ],

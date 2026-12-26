@@ -5,7 +5,7 @@ import '../../models/workout_history.dart';
 import '../../services/local_storage_service.dart';
 import '../timer/workout_timer_screen.dart';
 
-/// Halaman Detail Workout yang menampilkan daftar gerakan & tombol mulai (Part 4).
+/// Workout Detail Screen showing exercises and Start Workout CTA (Part 4).
 class WorkoutDetailScreen extends StatelessWidget {
   final Workout workout;
   final VoidCallback? onStartWorkout;
@@ -26,16 +26,19 @@ class WorkoutDetailScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               children: [
-                // Banner Info Workout
+                // Workout Header Card
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [AppColors.primary, AppColors.primaryDark],
-                    ),
+                    gradient: AppColors.brandGradient,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.25),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +75,7 @@ class WorkoutDetailScreen extends StatelessWidget {
                         children: [
                           _DetailStat(
                             icon: Icons.schedule_rounded,
-                            label: '${workout.durationMinutes} Menit',
+                            label: '${workout.durationMinutes} min',
                           ),
                           const SizedBox(width: 20),
                           _DetailStat(
@@ -82,7 +85,7 @@ class WorkoutDetailScreen extends StatelessWidget {
                           const SizedBox(width: 20),
                           _DetailStat(
                             icon: Icons.fitness_center_rounded,
-                            label: '${workout.exercises.length} Gerakan',
+                            label: '${workout.exercises.length} exercises',
                           ),
                         ],
                       ),
@@ -91,9 +94,9 @@ class WorkoutDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // Daftar Gerakan
+                // Exercises List
                 Text(
-                  'Daftar Gerakan',
+                  'Exercises',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -144,7 +147,7 @@ class WorkoutDetailScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      '${exercise.durationSeconds} dtk',
+                                      '${exercise.durationSeconds} sec',
                                       style: const TextStyle(
                                         color: AppColors.primary,
                                         fontWeight: FontWeight.w700,
@@ -159,7 +162,7 @@ class WorkoutDetailScreen extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.accent,
+                                    color: AppColors.secondary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -183,57 +186,69 @@ class WorkoutDetailScreen extends StatelessWidget {
             ),
           ),
 
-          // Tombol Mulai Latihan
+          // Start Workout Button
           SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: SizedBox(
                 width: double.infinity,
-                child: ElevatedButton.icon(
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Mulai Latihan'),
-                  onPressed: onStartWorkout ??
-                      () async {
-                        final storage = LocalStorageService();
-                        final finished = await Navigator.of(context).push<bool>(
-                          MaterialPageRoute(
-                            builder: (_) => WorkoutTimerScreen(
-                              workout: workout,
-                              onWorkoutFinished:
-                                  (elapsedSeconds, completedExercises) async {
-                                final totalExercises = workout.exercises.length;
-                                final ratio = totalExercises > 0
-                                    ? completedExercises / totalExercises
-                                    : 1.0;
-                                final estimatedCalories =
-                                    (workout.caloriesBurned * ratio)
-                                        .round()
-                                        .clamp(5, workout.caloriesBurned);
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: AppColors.brandGradient,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                    ),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: const Text('Start Workout'),
+                    onPressed: onStartWorkout ??
+                        () async {
+                          final storage = LocalStorageService();
+                          final finished =
+                              await Navigator.of(context).push<bool>(
+                            MaterialPageRoute(
+                              builder: (_) => WorkoutTimerScreen(
+                                workout: workout,
+                                onWorkoutFinished: (elapsedSeconds,
+                                    completedExercises) async {
+                                  final totalExercises =
+                                      workout.exercises.length;
+                                  final ratio = totalExercises > 0
+                                      ? completedExercises / totalExercises
+                                      : 1.0;
+                                  final estimatedCalories =
+                                      (workout.caloriesBurned * ratio)
+                                          .round()
+                                          .clamp(5, workout.caloriesBurned);
 
-                                final entry = WorkoutHistory(
-                                  id: DateTime.now()
-                                      .millisecondsSinceEpoch
-                                      .toString(),
-                                  workoutId: workout.id,
-                                  workoutTitle: workout.title,
-                                  category: workout.category,
-                                  durationSeconds:
-                                      elapsedSeconds > 0 ? elapsedSeconds : 1,
-                                  caloriesBurned: estimatedCalories,
-                                  completedAt: DateTime.now(),
-                                  completedExercises: completedExercises,
-                                  totalExercises: totalExercises,
-                                );
-                                await storage.addWorkoutHistory(entry);
-                              },
+                                  final entry = WorkoutHistory(
+                                    id: DateTime.now()
+                                        .millisecondsSinceEpoch
+                                        .toString(),
+                                    workoutId: workout.id,
+                                    workoutTitle: workout.title,
+                                    category: workout.category,
+                                    durationSeconds:
+                                        elapsedSeconds > 0 ? elapsedSeconds : 1,
+                                    caloriesBurned: estimatedCalories,
+                                    completedAt: DateTime.now(),
+                                    completedExercises: completedExercises,
+                                    totalExercises: totalExercises,
+                                  );
+                                  await storage.addWorkoutHistory(entry);
+                                },
+                              ),
                             ),
-                          ),
-                        );
-                        if (finished == true && context.mounted) {
-                          Navigator.of(context).pop(true);
-                        }
-                      },
+                          );
+                          if (finished == true && context.mounted) {
+                            Navigator.of(context).pop(true);
+                          }
+                        },
+                  ),
                 ),
               ),
             ),

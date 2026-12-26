@@ -1,12 +1,12 @@
 import '../../models/user_profile.dart';
 import '../../models/workout.dart';
 
-/// Kumpulan program workout bawaan aplikasi FitFlow.
+/// Built-in workout programs for Fitflow Workout.
 class WorkoutData {
   WorkoutData._();
 
   static const List<String> categories = [
-    'Semua',
+    'All',
     'Full Body',
     'Cardio',
     'Core',
@@ -23,35 +23,35 @@ class WorkoutData {
       durationMinutes: 10,
       caloriesBurned: 95,
       description:
-          'Pemanasan tubuh menyeluruh untuk meningkatkan energi dan melancarkan sirkulasi darah di pagi hari.',
+          'A full-body warm-up designed to boost your morning energy and improve blood circulation.',
       exercises: [
         Exercise(
           id: 'e1',
           name: 'Jumping Jacks',
           durationSeconds: 30,
           targetMuscle: 'Full Body',
-          description: 'Lompat sambil membuka kaki dan mengangkat kedua tangan ke atas.',
+          description: 'Jump while spreading your legs and raising both arms overhead.',
         ),
         Exercise(
           id: 'e2',
           name: 'Bodyweight Squats',
           durationSeconds: 40,
           targetMuscle: 'Legs & Glutes',
-          description: 'Turunkan pinggul seperti duduk di kursi, jaga punggung tetap lurus.',
+          description: 'Lower your hips back as if sitting in a chair while keeping your chest up.',
         ),
         Exercise(
           id: 'e3',
           name: 'Incline Push-Ups',
           durationSeconds: 30,
           targetMuscle: 'Chest & Arms',
-          description: 'Push-up ringan dengan tumpuan tangan lebih tinggi atau lutut menempel.',
+          description: 'Perform a controlled push-up with hands elevated or knees resting on the mat.',
         ),
         Exercise(
           id: 'e4',
           name: 'Plank Hold',
           durationSeconds: 30,
           targetMuscle: 'Core',
-          description: 'Tahan posisi tubuh lurus bertumpu pada lengan bawah dan ujung kaki.',
+          description: 'Hold a straight body line supported by your forearms and toes.',
         ),
       ],
     ),
@@ -63,35 +63,35 @@ class WorkoutData {
       durationMinutes: 15,
       caloriesBurned: 180,
       description:
-          'Latihan kardio intensitas sedang-tinggi untuk membakar kalori secara efektif dalam waktu singkat.',
+          'Moderate-to-high intensity cardio circuit to burn calories efficiently in minimal time.',
       exercises: [
         Exercise(
           id: 'e5',
           name: 'High Knees',
           durationSeconds: 40,
           targetMuscle: 'Cardio & Legs',
-          description: 'Lari di tempat sambil mengangkat lutut setinggi pinggang.',
+          description: 'Jog in place while driving your knees up toward hip height.',
         ),
         Exercise(
           id: 'e6',
           name: 'Mountain Climbers',
           durationSeconds: 40,
           targetMuscle: 'Core & Cardio',
-          description: 'Posisi plank, tarik lutut kanan dan kiri ke arah dada secara bergantian.',
+          description: 'From a plank position, alternate driving your knees rapidly toward your chest.',
         ),
         Exercise(
           id: 'e7',
           name: 'Burpees',
           durationSeconds: 35,
           targetMuscle: 'Full Body',
-          description: 'Turun ke posisi plank, kembali berdiri, lalu lompat ke atas.',
+          description: 'Drop into a plank, jump back to your feet, and leap straight up.',
         ),
         Exercise(
           id: 'e8',
           name: 'Jump Squats',
           durationSeconds: 35,
           targetMuscle: 'Legs & Glutes',
-          description: 'Lakukan squat lalu dorong tubuh melompat ke atas saat naik.',
+          description: 'Lower into a squat and explode upward into a controlled jump.',
         ),
       ],
     ),
@@ -103,35 +103,35 @@ class WorkoutData {
       durationMinutes: 12,
       caloriesBurned: 110,
       description:
-          'Fokus memperkuat otot perut, punggung bawah, dan stabilitas tubuh inti.',
+          'Focused routine to strengthen your abdominals, lower back, and core stability.',
       exercises: [
         Exercise(
           id: 'e9',
           name: 'Crunches',
           durationSeconds: 40,
           targetMuscle: 'Upper Abs',
-          description: 'Angkat bahu perlahan dari matras dengan kontraksi otot perut.',
+          description: 'Lift your shoulders gently off the mat by contracting your upper abs.',
         ),
         Exercise(
           id: 'e10',
           name: 'Leg Raises',
           durationSeconds: 35,
           targetMuscle: 'Lower Abs',
-          description: 'Berbaring terlentang, angkat kedua kaki lurus ke atas lalu turunkan perlahan.',
+          description: 'Lie flat on your back, raise both straight legs up, then lower slowly.',
         ),
         Exercise(
           id: 'e11',
           name: 'Russian Twists',
           durationSeconds: 40,
           targetMuscle: 'Obliques',
-          description: 'Duduk condong ke belakang, putar tubuh ke kanan dan kiri secara bergantian.',
+          description: 'Sit slightly leaned back and rotate your torso from side to side.',
         ),
         Exercise(
           id: 'e12',
           name: 'Forearm Plank',
           durationSeconds: 45,
           targetMuscle: 'Deep Core',
-          description: 'Tahan posisi plank dengan perut terkunci dan napas teratur.',
+          description: 'Hold a tight plank position with steady breathing and engaged core.',
         ),
       ],
     ),
@@ -143,35 +143,35 @@ class WorkoutData {
       durationMinutes: 20,
       caloriesBurned: 210,
       description:
-          'Latihan kekuatan tubuh bagian atas untuk membangun otot dada, bahu, dan lengan.',
+          'Challenging upper-body strength session targeting chest, shoulders, and triceps.',
       exercises: [
         Exercise(
           id: 'e13',
           name: 'Diamond Push-Ups',
           durationSeconds: 40,
           targetMuscle: 'Triceps & Chest',
-          description: 'Rapatkan kedua telapak tangan membentuk segitiga di bawah dada.',
+          description: 'Bring your hands close together under your chest forming a diamond shape.',
         ),
         Exercise(
           id: 'e14',
           name: 'Pike Push-Ups',
           durationSeconds: 40,
           targetMuscle: 'Shoulders',
-          description: 'Bentuk tubuh seperti huruf V terbalik dan tekuk siku mengarah ke lantai.',
+          description: 'Form an inverted V with your hips high and lower your head toward the floor.',
         ),
         Exercise(
           id: 'e15',
           name: 'Shoulder Taps',
           durationSeconds: 45,
           targetMuscle: 'Shoulders & Core',
-          description: 'Dari posisi push-up, sentuh bahu berlawanan bergantian tanpa menggoyangkan pinggul.',
+          description: 'In a high plank, tap opposite shoulders alternately without swaying your hips.',
         ),
         Exercise(
           id: 'e16',
           name: 'Wide Push-Ups',
           durationSeconds: 40,
           targetMuscle: 'Chest',
-          description: 'Buka jarak tangan lebih lebar dari bahu untuk menargetkan otot dada.',
+          description: 'Place your hands wider than shoulder-width to emphasize chest engagement.',
         ),
       ],
     ),
@@ -183,28 +183,28 @@ class WorkoutData {
       durationMinutes: 10,
       caloriesBurned: 55,
       description:
-          'Peregangan ringan untuk meredakan ketegangan otot setelah beraktivitas seharian.',
+          'Gentle stretching routine to release muscle tension and unwind after a long day.',
       exercises: [
         Exercise(
           id: 'e17',
           name: 'Cat-Cow Stretch',
           durationSeconds: 45,
           targetMuscle: 'Spine & Back',
-          description: 'Lengkungkan dan turunkan punggung secara perlahan mengikuti tarikan napas.',
+          description: 'Alternate arching and rounding your spine slowly with deep breaths.',
         ),
         Exercise(
           id: 'e18',
           name: 'Child’s Pose',
           durationSeconds: 45,
           targetMuscle: 'Back & Hips',
-          description: 'Duduk di atas tumit dan panjangkan kedua lengan ke depan di matras.',
+          description: 'Sit back onto your heels and reach both arms forward along the mat.',
         ),
         Exercise(
           id: 'e19',
           name: 'Cobra Stretch',
           durationSeconds: 40,
           targetMuscle: 'Abs & Chest',
-          description: 'Tengkurap lalu angkat dada perlahan dengan tumpuan telapak tangan.',
+          description: 'Lie face down and gently press your chest upward using your palms.',
         ),
       ],
     ),
