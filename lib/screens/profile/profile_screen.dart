@@ -182,7 +182,7 @@ class ProfileScreen extends StatelessWidget {
                   builder: (ctx) => AlertDialog(
                     title: const Text('Log Out?'),
                     content: const Text(
-                      'You will return to the profile setup screen. Your workout history will remain saved.',
+                      'You will return to the welcome screen. Your profile and workout history will remain saved.',
                     ),
                     actions: [
                       TextButton(
