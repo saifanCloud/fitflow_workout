@@ -9,6 +9,7 @@ class LocalStorageService {
   static const String _keyUserProfile = 'user_profile';
   static const String _keyDarkMode = 'is_dark_mode';
   static const String _keyWorkoutHistory = 'workout_history_list';
+  static const String _keyLoggedOut = 'is_logged_out';
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
@@ -25,6 +26,16 @@ class LocalStorageService {
   Future<bool> isDarkMode() async {
     final prefs = await _prefs;
     return prefs.getBool(_keyDarkMode) ?? false;
+  }
+
+  Future<bool> isLoggedOut() async {
+    final prefs = await _prefs;
+    return prefs.getBool(_keyLoggedOut) ?? false;
+  }
+
+  Future<void> setLoggedOut(bool value) async {
+    final prefs = await _prefs;
+    await prefs.setBool(_keyLoggedOut, value);
   }
 
   Future<void> setDarkMode(bool value) async {
@@ -56,15 +67,24 @@ class LocalStorageService {
 
   Future<List<WorkoutHistory>> getWorkoutHistory() async {
     final prefs = await _prefs;
-    final rawList = prefs.getStringList(_keyWorkoutHistory) ?? [];
+    final raw = prefs.get(_keyWorkoutHistory);
     final history = <WorkoutHistory>[];
 
-    for (final item in rawList) {
+    if (raw is String && raw.isNotEmpty) {
       try {
-        final map = jsonDecode(item) as Map<String, dynamic>;
-        history.add(WorkoutHistory.fromJson(map));
-      } catch (_) {
-        // Lewati entri yang korup agar aplikasi tetap stabil.
+        final decoded = jsonDecode(raw) as List<dynamic>;
+        for (final item in decoded) {
+          if (item is Map<String, dynamic>) {
+            history.add(WorkoutHistory.fromJson(item));
+          }
+        }
+      } catch (_) {}
+    } else if (raw is List) {
+      for (final item in raw) {
+        try {
+          final map = jsonDecode(item.toString()) as Map<String, dynamic>;
+          history.add(WorkoutHistory.fromJson(map));
+        } catch (_) {}
       }
     }
 
@@ -72,25 +92,22 @@ class LocalStorageService {
     return history;
   }
 
-  Future<void> addWorkoutHistory(WorkoutHistory entry) async {
+  Future<void> _saveHistoryList(List<WorkoutHistory> history) async {
     final prefs = await _prefs;
-    final current = prefs.getStringList(_keyWorkoutHistory) ?? [];
-    current.add(jsonEncode(entry.toJson()));
-    await prefs.setStringList(_keyWorkoutHistory, current);
+    final encoded = jsonEncode(history.map((e) => e.toJson()).toList());
+    await prefs.setString(_keyWorkoutHistory, encoded);
+  }
+
+  Future<void> addWorkoutHistory(WorkoutHistory entry) async {
+    final current = await getWorkoutHistory();
+    current.insert(0, entry);
+    await _saveHistoryList(current);
   }
 
   Future<void> deleteWorkoutHistory(String id) async {
-    final prefs = await _prefs;
-    final current = prefs.getStringList(_keyWorkoutHistory) ?? [];
-    current.removeWhere((item) {
-      try {
-        final map = jsonDecode(item) as Map<String, dynamic>;
-        return map['id'] == id;
-      } catch (_) {
-        return false;
-      }
-    });
-    await prefs.setStringList(_keyWorkoutHistory, current);
+    final current = await getWorkoutHistory();
+    current.removeWhere((item) => item.id == id);
+    await _saveHistoryList(current);
   }
 
   Future<void> clearWorkoutHistory() async {

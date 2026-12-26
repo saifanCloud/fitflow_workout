@@ -6,7 +6,7 @@ import '../../models/workout.dart';
 /// Interactive Workout Timer Screen (Start, Pause, Reset).
 class WorkoutTimerScreen extends StatefulWidget {
   final Workout workout;
-  final void Function(int elapsedSeconds, int completedExercises)?
+  final Future<void> Function(int elapsedSeconds, int completedExercises)?
       onWorkoutFinished;
 
   const WorkoutTimerScreen({
@@ -105,7 +105,7 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
     });
   }
 
-  void _finishWorkout() {
+  Future<void> _finishWorkout() async {
     _timer?.cancel();
     setState(() {
       _isRunning = false;
@@ -113,7 +113,8 @@ class _WorkoutTimerScreenState extends State<WorkoutTimerScreen> {
     });
 
     final completedCount = _currentIndex + 1;
-    widget.onWorkoutFinished?.call(_totalElapsedSeconds, completedCount);
+    await widget.onWorkoutFinished?.call(_totalElapsedSeconds, completedCount);
+    if (!mounted) return;
 
     showDialog<void>(
       context: context,
