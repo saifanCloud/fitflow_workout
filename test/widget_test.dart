@@ -7,7 +7,7 @@ void main() {
   testWidgets('FitFlowApp renders without crashing', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const FitFlowApp());
-    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
     expect(find.byType(FitFlowApp), findsOneWidget);
   });
 }
