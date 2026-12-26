@@ -3,15 +3,19 @@ import '../../core/theme/app_theme.dart';
 import '../../models/user_profile.dart';
 import '../../models/workout.dart';
 import '../../services/local_storage_service.dart';
+import '../explore/explore_screen.dart';
+import '../history/history_screen.dart';
+import '../profile/profile_screen.dart';
 import '../workout/workout_detail_screen.dart';
 import '../workout/workout_list_screen.dart';
 import 'home_screen.dart';
 
-/// Kerangka Menu Utama dengan Bottom Navigation Bar (Part 3 & 4).
+/// Main Bottom Navigation Shell with 5 tabs.
 class MainNavScreen extends StatefulWidget {
   final UserProfile profile;
   final LocalStorageService storage;
   final ValueChanged<UserProfile> onProfileUpdated;
+  final VoidCallback onLogout;
   final bool isDarkMode;
   final ValueChanged<bool> onToggleDarkMode;
 
@@ -20,6 +24,7 @@ class MainNavScreen extends StatefulWidget {
     required this.profile,
     required this.storage,
     required this.onProfileUpdated,
+    required this.onLogout,
     required this.isDarkMode,
     required this.onToggleDarkMode,
   });
@@ -30,7 +35,8 @@ class MainNavScreen extends StatefulWidget {
 
 class _MainNavScreenState extends State<MainNavScreen> {
   int _currentIndex = 0;
-  String _selectedCategory = 'Semua';
+  String _selectedCategory = 'All';
+  int _refreshTick = 0;
 
   void _openCategory(String category) {
     setState(() {
@@ -39,12 +45,15 @@ class _MainNavScreenState extends State<MainNavScreen> {
     });
   }
 
-  void _openWorkoutDetail(Workout workout) {
-    Navigator.of(context).push(
+  Future<void> _openWorkoutDetail(Workout workout) async {
+    final updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => WorkoutDetailScreen(workout: workout),
       ),
     );
+    if (updated == true && mounted) {
+      setState(() => _refreshTick++);
+    }
   }
 
   @override
@@ -55,21 +64,25 @@ class _MainNavScreenState extends State<MainNavScreen> {
         storage: widget.storage,
         onSelectCategory: _openCategory,
         onOpenWorkout: _openWorkoutDetail,
-        onOpenProfile: () => setState(() => _currentIndex = 3),
+        onOpenProfile: () => setState(() => _currentIndex = 4),
+        refreshTick: _refreshTick,
       ),
       WorkoutListScreen(
         initialCategory: _selectedCategory,
         onOpenWorkout: _openWorkoutDetail,
       ),
-      const _TabPlaceholder(
-        icon: Icons.explore_rounded,
-        title: 'Eksplorasi Gerakan (API)',
-        subtitle: 'Akan dibangun di branch feature/api-explore.',
+      const ExploreScreen(),
+      HistoryScreen(
+        storage: widget.storage,
+        refreshTick: _refreshTick,
       ),
-      const _TabPlaceholder(
-        icon: Icons.history_rounded,
-        title: 'Riwayat & Profil',
-        subtitle: 'Akan dibangun di branch feature/workout-history & progress.',
+      ProfileScreen(
+        profile: widget.profile,
+        storage: widget.storage,
+        onProfileUpdated: widget.onProfileUpdated,
+        onLogout: widget.onLogout,
+        isDarkMode: widget.isDarkMode,
+        onToggleDarkMode: widget.onToggleDarkMode,
       ),
     ];
 
@@ -80,7 +93,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        indicatorColor: AppColors.primary.withValues(alpha: 0.18),
+        indicatorColor: AppColors.primary.withValues(alpha: 0.16),
         onDestinationSelected: (index) {
           setState(() => _currentIndex = index);
         },
@@ -104,54 +117,14 @@ class _MainNavScreenState extends State<MainNavScreen> {
           NavigationDestination(
             icon: Icon(Icons.history_outlined),
             selectedIcon: Icon(Icons.history_rounded, color: AppColors.primary),
-            label: 'Riwayat',
+            label: 'History',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded, color: AppColors.primary),
+            label: 'Profile',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TabPlaceholder extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  const _TabPlaceholder({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 64, color: AppColors.primary),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textMuted),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

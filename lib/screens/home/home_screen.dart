@@ -5,14 +5,16 @@ import '../../models/user_profile.dart';
 import '../../models/workout.dart';
 import '../../models/workout_history.dart';
 import '../../services/local_storage_service.dart';
+import '../../widgets/weekly_progress_chart.dart';
 
-/// Halaman Home Dashboard (Part 3).
+/// Home Dashboard Screen (Part 3).
 class HomeScreen extends StatefulWidget {
   final UserProfile profile;
   final LocalStorageService storage;
   final void Function(String category) onSelectCategory;
   final void Function(Workout workout) onOpenWorkout;
   final VoidCallback onOpenProfile;
+  final int refreshTick;
 
   const HomeScreen({
     super.key,
@@ -21,6 +23,7 @@ class HomeScreen extends StatefulWidget {
     required this.onSelectCategory,
     required this.onOpenWorkout,
     required this.onOpenProfile,
+    this.refreshTick = 0,
   });
 
   @override
@@ -34,6 +37,14 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadHistory();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshTick != widget.refreshTick) {
+      _loadHistory();
+    }
   }
 
   Future<void> _loadHistory() async {
@@ -54,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _history.fold<int>(0, (sum, item) => sum + item.durationSeconds) ~/ 60;
     final totalCalories =
         _history.fold<int>(0, (sum, item) => sum + item.caloriesBurned);
+    final streak = calculateDailyStreak(_history);
 
     return Scaffold(
       body: SafeArea(
@@ -62,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
             children: [
-              // Header Sapaan & Profil
+              // Greeting & Profile Avatar
               Row(
                 children: [
                   Expanded(
@@ -70,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Halo, ${widget.profile.name}!',
+                          'Hello, ${widget.profile.name}!',
                           style: Theme.of(context)
                               .textTheme
                               .headlineSmall
@@ -78,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Target: ${widget.profile.goal.label} • ${widget.profile.fitnessLevel.label}',
+                          '${widget.profile.goal.label} • ${widget.profile.fitnessLevel.label}',
                           style: const TextStyle(
                             color: AppColors.textMuted,
                             fontWeight: FontWeight.w500,
@@ -106,16 +118,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Banner Ringkasan Aktivitas
+              // Activity Summary Banner
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.primary, AppColors.primaryDark],
-                  ),
+                  gradient: AppColors.brandGradient,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.25),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Ringkasan Latihanmu',
+                          'Activity Summary',
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
@@ -140,13 +155,24 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(99),
                           ),
-                          child: Text(
-                            'BMI ${widget.profile.bmi.toStringAsFixed(1)}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.local_fire_department_rounded,
+                                color: Colors.amberAccent,
+                                size: 15,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '$streak Day Streak',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -157,26 +183,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         _StatItem(
                           value: '${_history.length}',
-                          label: 'Sesi Selesai',
+                          label: 'Workouts',
                         ),
                         _StatItem(
-                          value: '$totalMinutes mnt',
-                          label: 'Total Durasi',
+                          value: '$totalMinutes min',
+                          label: 'Total Time',
                         ),
                         _StatItem(
                           value: '$totalCalories kcal',
-                          label: 'Kalori Terbakar',
+                          label: 'Calories Burned',
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
+              const SizedBox(height: 16),
+
+              // Weekly Progress Chart
+              WeeklyProgressChart(history: _history),
               const SizedBox(height: 24),
 
-              // Kategori Workout
+              // Categories
               Text(
-                'Kategori Latihan',
+                'Categories',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -187,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: WorkoutData.categories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final category = WorkoutData.categories[index];
                     return ActionChip(
@@ -199,19 +229,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Rekomendasi Workout
+              // Recommended Workouts
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Rekomendasi Untukmu',
+                    'Recommended For You',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                   ),
                   TextButton(
-                    onPressed: () => widget.onSelectCategory('Semua'),
-                    child: const Text('Lihat Semua'),
+                    onPressed: () => widget.onSelectCategory('All'),
+                    child: const Text('See All'),
                   ),
                 ],
               ),
@@ -241,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
-                      '${workout.category} • ${workout.durationMinutes} mnt • ${workout.caloriesBurned} kcal',
+                      '${workout.category} • ${workout.durationMinutes} min • ${workout.caloriesBurned} kcal',
                       style: const TextStyle(color: AppColors.textMuted),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
