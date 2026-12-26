@@ -4,15 +4,23 @@ import 'models/user_profile.dart';
 import 'screens/home/main_nav_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/profile_setup/profile_setup_screen.dart';
+import 'screens/splash/splash_screen.dart';
 import 'services/local_storage_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const FitFlowApp());
+  final storage = LocalStorageService();
+  final isDark = await storage.isDarkMode();
+  runApp(FitFlowApp(initialDarkMode: isDark));
 }
 
 class FitFlowApp extends StatefulWidget {
-  const FitFlowApp({super.key});
+  final bool initialDarkMode;
+
+  const FitFlowApp({
+    super.key,
+    this.initialDarkMode = false,
+  });
 
   @override
   State<FitFlowApp> createState() => _FitFlowAppState();
@@ -20,20 +28,12 @@ class FitFlowApp extends StatefulWidget {
 
 class _FitFlowAppState extends State<FitFlowApp> {
   final LocalStorageService _storage = LocalStorageService();
-  ThemeMode _themeMode = ThemeMode.light;
+  late ThemeMode _themeMode;
 
   @override
   void initState() {
     super.initState();
-    _loadTheme();
-  }
-
-  Future<void> _loadTheme() async {
-    final isDark = await _storage.isDarkMode();
-    if (!mounted) return;
-    setState(() {
-      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
-    });
+    _themeMode = widget.initialDarkMode ? ThemeMode.dark : ThemeMode.light;
   }
 
   Future<void> _toggleDarkMode(bool isDark) async {
@@ -89,12 +89,15 @@ class _AppEntryGateState extends State<_AppEntryGate> {
   }
 
   Future<void> _checkInitialState() async {
-    final done = await widget.storage.isOnboardingCompleted();
-    final profile = await widget.storage.getUserProfile();
+    final results = await Future.wait([
+      widget.storage.isOnboardingCompleted(),
+      widget.storage.getUserProfile(),
+      Future<void>.delayed(const Duration(milliseconds: 1500)),
+    ]);
     if (!mounted) return;
     setState(() {
-      _onboardingDone = done;
-      _userProfile = profile;
+      _onboardingDone = results[0] as bool;
+      _userProfile = results[1] as UserProfile?;
       _isLoading = false;
     });
   }
@@ -124,9 +127,7 @@ class _AppEntryGateState extends State<_AppEntryGate> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const SplashScreen();
     }
 
     if (!_onboardingDone) {
