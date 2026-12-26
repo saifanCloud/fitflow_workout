@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="fitflow_workout"
+        android:label="Fitflow Workout"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

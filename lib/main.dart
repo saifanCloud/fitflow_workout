@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
+import 'models/user_profile.dart';
+import 'screens/home/main_nav_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
+import 'screens/profile_setup/profile_setup_screen.dart';
+import 'screens/splash/splash_screen.dart';
 import 'services/local_storage_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const FitFlowApp());
+  final storage = LocalStorageService();
+  final isDark = await storage.isDarkMode();
+  runApp(FitFlowApp(initialDarkMode: isDark));
 }
 
 class FitFlowApp extends StatefulWidget {
-  const FitFlowApp({super.key});
+  final bool initialDarkMode;
+
+  const FitFlowApp({
+    super.key,
+    this.initialDarkMode = false,
+  });
 
   @override
   State<FitFlowApp> createState() => _FitFlowAppState();
@@ -17,16 +28,16 @@ class FitFlowApp extends StatefulWidget {
 
 class _FitFlowAppState extends State<FitFlowApp> {
   final LocalStorageService _storage = LocalStorageService();
-  ThemeMode _themeMode = ThemeMode.light;
+  late ThemeMode _themeMode;
 
   @override
   void initState() {
     super.initState();
-    _loadTheme();
+    _themeMode = widget.initialDarkMode ? ThemeMode.dark : ThemeMode.light;
   }
 
-  Future<void> _loadTheme() async {
-    final isDark = await _storage.isDarkMode();
+  Future<void> _toggleDarkMode(bool isDark) async {
+    await _storage.setDarkMode(isDark);
     if (!mounted) return;
     setState(() {
       _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
@@ -36,21 +47,31 @@ class _FitFlowAppState extends State<FitFlowApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'FitFlow',
+      title: 'Fitflow Workout',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
-      home: _AppEntryGate(storage: _storage),
+      home: _AppEntryGate(
+        storage: _storage,
+        isDarkMode: _themeMode == ThemeMode.dark,
+        onToggleDarkMode: _toggleDarkMode,
+      ),
     );
   }
 }
 
-/// Menentukan layar awal berdasarkan status onboarding yang tersimpan.
+/// Menentukan layar awal berdasarkan status onboarding dan data profil user.
 class _AppEntryGate extends StatefulWidget {
   final LocalStorageService storage;
+  final bool isDarkMode;
+  final ValueChanged<bool> onToggleDarkMode;
 
-  const _AppEntryGate({required this.storage});
+  const _AppEntryGate({
+    required this.storage,
+    required this.isDarkMode,
+    required this.onToggleDarkMode,
+  });
 
   @override
   State<_AppEntryGate> createState() => _AppEntryGateState();
@@ -59,6 +80,7 @@ class _AppEntryGate extends StatefulWidget {
 class _AppEntryGateState extends State<_AppEntryGate> {
   bool _isLoading = true;
   bool _onboardingDone = false;
+  UserProfile? _userProfile;
 
   @override
   void initState() {
@@ -67,10 +89,15 @@ class _AppEntryGateState extends State<_AppEntryGate> {
   }
 
   Future<void> _checkInitialState() async {
-    final done = await widget.storage.isOnboardingCompleted();
+    final results = await Future.wait([
+      widget.storage.isOnboardingCompleted(),
+      widget.storage.getUserProfile(),
+      Future<void>.delayed(const Duration(milliseconds: 1500)),
+    ]);
     if (!mounted) return;
     setState(() {
-      _onboardingDone = done;
+      _onboardingDone = results[0] as bool;
+      _userProfile = results[1] as UserProfile?;
       _isLoading = false;
     });
   }
@@ -83,48 +110,44 @@ class _AppEntryGateState extends State<_AppEntryGate> {
     });
   }
 
+  void _onProfileSaved(UserProfile profile) {
+    setState(() {
+      _userProfile = profile;
+    });
+  }
+
+  Future<void> _logout() async {
+    await widget.storage.clearUserProfile();
+    if (!mounted) return;
+    setState(() {
+      _userProfile = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const SplashScreen();
     }
 
     if (!_onboardingDone) {
       return OnboardingScreen(onCompleted: _completeOnboarding);
     }
 
-    // Placeholder sementara sebelum Branch 3 (feature/profile-setup) dibuat.
-    return Scaffold(
-      appBar: AppBar(title: const Text('FitFlow')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.primary,
-                size: 64,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Onboarding Selesai!',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Lanjut ke branch feature/profile-setup untuk halaman Pilih Level Fitness & Data Diri.',
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
+    if (_userProfile == null) {
+      return ProfileSetupScreen(
+        storage: widget.storage,
+        onSaved: _onProfileSaved,
+      );
+    }
+
+    return MainNavScreen(
+      profile: _userProfile!,
+      storage: widget.storage,
+      onProfileUpdated: _onProfileSaved,
+      onLogout: _logout,
+      isDarkMode: widget.isDarkMode,
+      onToggleDarkMode: widget.onToggleDarkMode,
     );
   }
 }
